@@ -1,0 +1,13 @@
+node_modules/
+.env
+.DS_Store
+build/
+remotion/public/asset-cache/*
+!remotion/public/asset-cache/.gitkeep
+remotion/public/timelines/*.slides.json
+remotion/public/timelines/*.render.json
+remotion/public/timelines/*.slide.json
+remotion/public/timelines/*.videoslide.json
+output/*
+!output/.gitkeep
+.remotion/

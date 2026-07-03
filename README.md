@@ -1,0 +1,92 @@
+# Pustaka Sukses — Text to Post
+
+Tool otomasi buat rakit **carousel/slider post** Instagram (@pustaka.sukses) dari script JSON: beberapa slide gambar + 1 slide video, tiap slide ada text caption di atasnya, bercerita lewat urutan slide (hook → isi → CTA). Render lokal (Remotion), asset background dari Pexels (gratis), **satu command** buat seluruh flow.
+
+Beda sama [`auto-generate`](../auto-generate) (reel 9:16 dengan voiceover + kinetic caption per-kata): project ini outputnya carousel post statis (JPG per slide + 1 MP4 pendek tanpa suara), jadi gak butuh voiceover, whisper alignment, atau Karya mascot. Lebih ringan.
+
+## Prasyarat
+
+- Node.js, ffmpeg (dipakai Remotion buat render video slide)
+- `PEXELS_API_KEY` — daftar gratis di [pexels.com/api](https://www.pexels.com/api/), isi ke `.env` (copy dari `.env.example`). Ini satu-satunya API key yang dibutuhkan, semuanya gratis.
+
+```
+cp .env.example .env
+# isi PEXELS_API_KEY=xxxxx di .env
+npm install
+```
+
+## Struktur folder
+
+```
+pipeline/
+  script.example.json       contoh format script JSON (slide per slide)
+  generate.js                *** satu command orchestrator, jalanin ini ***
+  loadScript.js               load script JSON -> slides
+  fetchAssets.js                cari & download background Pexels per slide (foto utk image, video utk video)
+  buildTimeline.js               gabung slides + dimensi ratio -> render.json
+  staticServer.js                 static server lokal buat serve asset ke render
+remotion/
+  src/                       komposisi (Slide.tsx = still, VideoSlide.tsx = video, Root.tsx)
+  public/
+    timelines/               *.slides.json & *.render.json (di-generate tiap run, gitignored)
+    asset-cache/<slug>/      hasil download Pexels per post (gitignored)
+output/                      hasil render final (.jpg, .mp4, caption.txt, gitignored)
+```
+
+## Cara pakai — satu command
+
+**1. Tulis script sebagai JSON** (lihat [pipeline/script.example.json](pipeline/script.example.json)):
+
+```json
+{
+  "slug": "post1",
+  "caption": "Komen aja dulu ya 😄\n\n#karyawanai #skillai",
+  "slides": [
+    { "text": "Kalimat hook buat slide pertama.", "visualQuery": "person looking at phone smiling", "badge": "FYI" },
+    { "type": "video", "text": "Slide video, bikin penasaran.", "duration": 6 },
+    { "text": "Slide isi berikutnya." },
+    { "text": "Follow buat lanjutannya.", "badge": "CTA" }
+  ]
+}
+```
+
+Field level-script:
+- `slug` (wajib) — dipakai buat nama file cache & output.
+- `caption` (opsional) — teks caption post IG (ditulis ke `output/<slug>-caption.txt`, tinggal copy-paste pas upload).
+
+Field per slide:
+- `text` (wajib) — teks caption yang di-overlay di slide itu.
+- `type` (opsional) — `"image"` (default) atau `"video"`. Cuma butuh 1 slide video per post biasanya (sesuai konsep di brief: beberapa gambar + 1 video).
+- `visualQuery` (opsional) — query pencarian background Pexels manual (Inggris lebih akurat). Kosongkan buat auto-translate dari `text` (ID→EN, terbatas, cek hasilnya, timpa manual kalau meleset).
+- `badge` (opsional) — label callout kecil pojok kiri atas, mis. `"FYI"`, `"FAKTA"`, `"CTA"`.
+- `duration` (opsional, cuma buat `type: "video"`) — detik durasi slide video, default 6.
+
+Jumlah slide bebas, tinggal nambah/kurangin elemen array.
+
+**2. Jalankan satu command:**
+```
+node pipeline/generate.js path/ke/script.json
+```
+Ini otomatis: load script → fetch background (Pexels foto/video per slide) → build timeline → render tiap slide image jadi JPG, slide video jadi MP4 pendek (silent loop, tanpa VO) → `output/<slug>-slide-1.jpg`, `-slide-2.mp4`, dst, plus `output/<slug>-caption.txt`.
+
+Opsi lain: `--slug nama` (override slug dari JSON), `--fps` (default 30), `--ratio 4:5|1:1|9:16` (default `4:5`, ukuran standar carousel feed IG).
+
+**3. Preview interaktif (opsional)** — `npm run studio` buka Remotion Studio, cek tiap slide manual sebelum render final (props kosong duluan, pakai `--props` di UI Remotion buat load salah satu file `remotion/public/timelines/<slug>-slide-N.slide.json` hasil generate).
+
+## Kenapa ada static server
+
+Sama kayak di `auto-generate`: `remotion render`/`still` bawaan copy folder `public/` ke temp dir tiap render, dan asset pertama yang diminta konsisten 404 karena diminta sebelum copy kelar. `generate.js` jalanin static server sendiri (`pipeline/staticServer.js`) dan render ambil asset dari situ. Render manual langsung pakai `npx remotion render`/`still` (bukan lewat `generate.js`) bisa nemuin bug ini lagi.
+
+## Kenapa gak ada voiceover/whisper
+
+Carousel post gak butuh audio narasi tersinkron — slide video-nya silent loop, caption-nya statis (bukan kinetic per-kata). Itu sebabnya pipeline ini gak punya `align.py`/faster-whisper kayak `auto-generate`: lebih simpel, gak butuh Python venv sama sekali.
+
+## Brand
+
+Reuse warna & font dari `auto-generate` (`remotion/src/brand.ts`): Teal `#0E6E5B`, Teal Deep `#0A4A3E`, Amber `#D79A2B`, Cream `#FBF8F1`, Ink `#16201C`. Plus Jakarta Sans (headline), Space Mono (badge/label/counter).
+
+## Aturan brand (wajib diikuti tiap generate)
+
+- Tidak ada bukti/testimoni palsu, tidak ada klaim instan/tanpa usaha.
+- CTA satu aksi per post, bukan dua.
+- Teks layar dirender Remotion (presisi), bukan AI image gen.
