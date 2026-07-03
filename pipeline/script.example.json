@@ -4,8 +4,7 @@
   "slides": [
     {
       "text": "Algoritma sosmed lagi baik banget ke akun kecil & baru.",
-      "visualQuery": "person looking at phone smiling",
-      "badge": "FYI"
+      "visualQuery": "person looking at phone smiling"
     },
     {
       "type": "video",
@@ -18,14 +17,12 @@
       "visualQuery": "small business owner success"
     },
     {
-      "text": "Bulan lalu, orang yang serius belajar udah mulai ngasilin dari skill ini.",
-      "visualQuery": "laptop money success",
-      "badge": "FAKTA"
+      "text": "Skill ini dicari terus tiap bulan — makin dini belajar, makin cepat siap ambil klien pertama.",
+      "visualQuery": "laptop working focused"
     },
     {
       "text": "Follow buat step-by-step-nya. Komen SIAP MULAI ya.",
-      "visualQuery": "person celebrating success",
-      "badge": "CTA"
+      "visualQuery": "person celebrating success"
     }
   ]
 }

@@ -36,20 +36,23 @@ There is no lint/test suite in this repo.
 ### Pipeline stages (`pipeline/`, run in this order by `generate.js`)
 
 1. **`loadScript.js`** — reads the input script JSON (`{ slug, caption, slides: [...] }`), auto-derives a Pexels search query per slide from Indonesian `text` via `extractKeywords`/`toVisualQuery` (`stopwords.id.js`/`visualTerms.id-en.js`, copied verbatim from `auto-generate` — same ID→EN concept map) when `visualQuery` isn't given, writes `remotion/public/timelines/<slug>.slides.json`.
-2. **`fetchAssets.js`** — for each slide, downloads a background asset from Pexels: `/v1/search` (photos) for `type: "image"` slides, `/videos/search` for `type: "video"` slides. Caches to `remotion/public/asset-cache/<slug>/`, mutates the slides file in place with an `asset` relative path (same pattern as `fetchBroll.js` in the reel pipeline).
-3. **`buildTimeline.js`** — merges slides + chosen ratio's width/height into `<slug>.render.json`, the per-run render manifest. Only `type: "video"` slides get a `durationInFrames` (from `slide.duration` seconds × fps, default 6s) — stills don't need one.
+2. **`fetchAssets.js`** — for each slide, downloads a background asset from Pexels: `/v1/search` (photos) for `type: "image"` slides, `/videos/search` for `type: "video"` slides. Caches to `remotion/public/asset-cache/<slug>/`, mutates the slides file in place with an `asset` relative path (same pattern as `fetchBroll.js` in the reel pipeline). For video slides, also probes the downloaded clip's real length via `@remotion/media-parser`'s `parseMedia` (`sourceDurationSeconds`) — Pexels clips are rarely exactly as long as the slide's requested `duration`.
+3. **`buildTimeline.js`** — merges slides + chosen ratio's width/height into `<slug>.render.json`, the per-run render manifest. Only `type: "video"` slides get a `durationInFrames` (from `slide.duration` seconds × fps, default 6s) and a `loopDurationInFrames` (the probed source length in frames, capped to `durationInFrames`) — stills don't need either.
 4. **`generate.js`** (orchestrator) — starts a local static server (`staticServer.js`) over `remotion/public`, points each slide's asset at that server, writes one Remotion props JSON per slide (`<slug>-slide-N.slide.json` or `.videoslide.json`), then shells out to `npx remotion still`/`render` per slide. Writes `caption` verbatim to `output/<slug>-caption.txt` at the end.
 
 **Why the static server exists**: same race condition documented in `auto-generate` — `remotion render`/`still`'s own public-dir copy 404s on whichever asset is requested first in a run. `generate.js` runs its own static server and points asset URLs at it instead of relying on Remotion's copy mechanism. Rendering manually via `npx remotion still/render` directly (bypassing `generate.js`) can reintroduce this bug.
 
 ### Remotion compositions (`remotion/src/`)
 
-- `Slide.tsx` (`Still`) — background `Img` (Pexels photo, `object-fit: cover`) + dark gradient overlay bottom for caption contrast + text caption + optional amber `badge` tag top-left + `N/total` counter bottom-right.
-- `VideoSlide.tsx` (`Composition`) — same overlay/caption/badge/counter treatment as `Slide.tsx`, but background is `OffthreadVideo` (`loop`) instead of `Img`. `OffthreadVideo` never plays an audio track (frame-extraction only) — that alone is what keeps the slide silent, no mute prop or trick needed.
+- `CaptionCard.tsx` — shared chrome used by both `Slide.tsx` and `VideoSlide.tsx`: takes a `background` node (whatever fills the frame) plus `text`/`badge`/`slideNumber`/`slideTotal`, and renders the corner vignette, a subtle inline-SVG film-grain overlay (feTurbulence, no baked PNG frames needed unlike the reel pipeline's `GrainOverlay.tsx`), the floating cream caption card (solid background, not text-on-photo — legible regardless of what's behind it, and the "box text" look from the reference posts), and the `N/total` counter pill. Card sits in the top third specifically so it's never near the bottom edge, which IG's own pagination-dot overlay can cover in the expanded/lightbox view.
+- `Slide.tsx` (`Still`) — background `Img` (Pexels photo, `object-fit: cover`) passed into `CaptionCard`.
+- `VideoSlide.tsx` (`Composition`) — background is `OffthreadVideo` wrapped in Remotion's `<Loop durationInFrames={loopDurationInFrames}>` (loops the real clip length so it doesn't freeze on the last frame if shorter than the slide's duration), passed into the same `CaptionCard`. `OffthreadVideo` never plays an audio track (frame-extraction only) — that alone is what keeps the slide silent, no mute prop or trick needed.
 - `brand.ts` — copied verbatim from `auto-generate/remotion/src/brand.ts` (same pustaka.sukses palette: Teal `#0E6E5B`, Teal Deep `#0A4A3E`, Amber `#D79A2B`, Cream `#FBF8F1`, Ink `#16201C`). Keep in sync manually if the brand palette changes in either repo.
 - `resolveSrc.ts` — resolves asset paths (local public-dir vs. static-server URL), identical to the reel pipeline's version.
 
 All render props are driven by the JSON files `generate.js` writes into `remotion/public/timelines/` — the React components are pure renderers, not where slide/query logic lives.
+
+`badge` is optional and rarely needed — a small amber pill inside the card, above the main text. Default to omitting it; the kicker row ("Pustaka Sukses · Karyawan AI") already carries the brand identity, and per-slide tags like "PAKET 1"/"CTA" read as clutter rather than information.
 
 ## Brand rules (apply to every generated script/post)
 

@@ -55,11 +55,11 @@ Field level-script:
 - `caption` (opsional) — teks caption post IG (ditulis ke `output/<slug>-caption.txt`, tinggal copy-paste pas upload).
 
 Field per slide:
-- `text` (wajib) — teks caption yang di-overlay di slide itu.
-- `type` (opsional) — `"image"` (default) atau `"video"`. Cuma butuh 1 slide video per post biasanya (sesuai konsep di brief: beberapa gambar + 1 video).
+- `text` (wajib) — teks caption yang tampil di dalam card putih tiap slide.
+- `type` (opsional) — `"image"` (default) atau `"video"`. Biasanya 1 slide video per post (sesuai konsep di brief: beberapa gambar + 1 video).
 - `visualQuery` (opsional) — query pencarian background Pexels manual (Inggris lebih akurat). Kosongkan buat auto-translate dari `text` (ID→EN, terbatas, cek hasilnya, timpa manual kalau meleset).
-- `badge` (opsional) — label callout kecil pojok kiri atas, mis. `"FYI"`, `"FAKTA"`, `"CTA"`.
-- `duration` (opsional, cuma buat `type: "video"`) — detik durasi slide video, default 6.
+- `badge` (opsional, jarang dipakai) — label kecil di dalam card, di atas teks utama, mis. `"FAKTA"`. Default-nya dikosongin — brand row ("Pustaka Sukses · Karyawan AI") di card udah cukup buat identitas, tag per-slide kayak "PAKET 1"/"CTA" biasanya cuma bikin ramai tanpa nambah informasi.
+- `duration` (opsional, cuma buat `type: "video"`) — detik durasi slide video, default 6. Clip Pexels yang durasinya lebih pendek di-loop otomatis (durasi asli di-probe lewat `@remotion/media-parser`, dipakai Remotion `<Loop>`).
 
 Jumlah slide bebas, tinggal nambah/kurangin elemen array.
 
@@ -81,12 +81,22 @@ Sama kayak di `auto-generate`: `remotion render`/`still` bawaan copy folder `pub
 
 Carousel post gak butuh audio narasi tersinkron — slide video-nya silent loop, caption-nya statis (bukan kinetic per-kata). Itu sebabnya pipeline ini gak punya `align.py`/faster-whisper kayak `auto-generate`: lebih simpel, gak butuh Python venv sama sekali.
 
+## Desain slide
+
+Tiap slide: foto/video background full-bleed, lalu **card putih (cream) melayang** di sepertiga atas frame berisi brand row + teks caption — bukan teks langsung di atas foto. Ini karena:
+- **Selalu kebaca** — kontras teks gak lagi tergantung terang/gelapnya foto Pexels yang kepilih.
+- **Aman dari overlay IG** — card di sepertiga atas, jauh dari tepi bawah yang sering ketutup dot-indicator IG pas dibuka full-screen/lightbox.
+- Ditambah vignette halus + film-grain (inline SVG, gak butuh generate PNG kayak `auto-generate`) biar gak flat, dan counter chip `N/total` pojok kanan bawah (chip solid, bukan teks tipis, tetap kebaca di background apapun).
+
+Semua chrome ini ada di satu tempat: `remotion/src/CaptionCard.tsx`, dipakai bareng oleh `Slide.tsx` (image) dan `VideoSlide.tsx` (video) — biar konsisten, gak perlu ubah dua file kalau mau ubah tampilan.
+
 ## Brand
 
-Reuse warna & font dari `auto-generate` (`remotion/src/brand.ts`): Teal `#0E6E5B`, Teal Deep `#0A4A3E`, Amber `#D79A2B`, Cream `#FBF8F1`, Ink `#16201C`. Plus Jakarta Sans (headline), Space Mono (badge/label/counter).
+Reuse warna & font dari `auto-generate` (`remotion/src/brand.ts`): Teal `#0E6E5B`, Teal Deep `#0A4A3E`, Amber `#D79A2B`, Cream `#FBF8F1`, Ink `#16201C`. Plus Jakarta Sans (headline), Space Mono (kicker/badge/counter).
 
 ## Aturan brand (wajib diikuti tiap generate)
 
 - Tidak ada bukti/testimoni palsu, tidak ada klaim instan/tanpa usaha.
+- Kalau ngasih angka harga/rate: framing-nya "umumnya"/"mulai dari" (panduan pasar umum), bukan klaim penghasilan pribadi/testimoni — dan jangan dikosongin jadi placeholder, isi angka yang masuk akal.
 - CTA satu aksi per post, bukan dua.
 - Teks layar dirender Remotion (presisi), bukan AI image gen.
