@@ -3,8 +3,10 @@ import { CaptionCard } from "./CaptionCard";
 import { resolveSrc } from "./resolveSrc";
 
 export type VideoSlideProps = {
+  title: string | null;
   text: string;
   badge: string | null;
+  hint: string | null;
   videoSrc: string;
   width: number;
   height: number;
@@ -21,8 +23,10 @@ export type VideoSlideProps = {
 // OffthreadVideo never plays an audio track (frame extraction only) --
 // that's what keeps this slide silent without needing a mute prop/hack.
 export const VideoSlide: React.FC<VideoSlideProps> = ({
+  title,
   text,
   badge,
+  hint,
   videoSrc,
   durationInFrames,
   loopDurationInFrames,
@@ -36,9 +40,11 @@ export const VideoSlide: React.FC<VideoSlideProps> = ({
           <OffthreadVideo src={resolveSrc(videoSrc)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </Loop>
       }
-      kicker="Pustaka Sukses · Karyawan AI"
+      title={title}
       text={text}
       badge={badge}
+      chart={null}
+      hint={hint}
       slideNumber={slideNumber}
       slideTotal={slideTotal}
     />

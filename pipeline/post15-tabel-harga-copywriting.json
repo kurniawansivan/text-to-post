@@ -1,35 +1,42 @@
 {
   "slug": "post15-tabel-harga-copywriting",
-  "caption": "Bingung mau pasang harga jasa copywriting? Ini panduan harga buat pemula 2026 — jangan banting harga, jual sesuai value kamu. Save biar gak lupa!\n\n#hargajasa #freelanceindonesia #copywriting #tipsbisnis #cuanonline",
+  "caption": "Bingung mau pasang harga jasa copywriting? Ini patokan harga buat pemula 2026 — jangan banting harga, jual sesuai value kamu. Save biar gak lupa!\n\n#hargajasa #freelanceindonesia #copywriting #tipsbisnis #cuanonline",
   "slides": [
     {
-      "text": "Masih bingung mau pasang harga jasa copywriting berapa?",
+      "title": "Berapa harusnya kamu pasang ==harga== jasa copywriting?",
+      "text": "Patokan lengkap buat pemula 2026 ada di slide berikutnya — jangan asal nembak angka.",
+      "hint": "Geser →",
       "visualQuery": "freelancer thinking pricing calculator"
     },
     {
       "type": "video",
-      "text": "Kebanyakan pemula asal nembak harga — ujungnya kerja capek, dibayar murah.",
-      "visualQuery": "person typing laptop late night tired",
-      "duration": 6
+      "title": "Salah pasang harga itu mahal.",
+      "text": "Kebanyakan pemula banting harga biar cepat dapat klien — ujungnya ==kerja capek, dibayar murah==, dan susah naik kelas.",
+      "duration": 6,
+      "visualQuery": "person typing laptop late night tired"
     },
     {
-      "text": "Caption sosmed (paket 10) — umumnya mulai Rp75.000–150.000.",
-      "visualQuery": "content writer laptop social media"
+      "title": "Tabel harga jasa copywriting 2026",
+      "text": "Patokan umum buat pemula — sesuaikan sama niche & beban kerjanya:",
+      "chart": {
+        "max": 300,
+        "rows": [
+          { "label": "CAPTION SOSMED (10)", "low": 75, "high": 150 },
+          { "label": "COPY IKLAN / SET", "low": 150, "high": 300 },
+          { "label": "DESKRIPSI PRODUK", "low": 100, "high": 250 }
+        ],
+        "note": "Patokan pasar umum, bukan janji penghasilan. Mulai dari bawah range, naikkan seiring jam terbang."
+      },
+      "visualQuery": "workspace desk laptop notebook minimal"
     },
     {
-      "text": "Copy iklan/ads — umumnya mulai Rp150.000–300.000 per set.",
-      "visualQuery": "advertising copywriting laptop"
-    },
-    {
-      "text": "Deskripsi produk e-commerce — umumnya mulai Rp100.000–250.000 per produk.",
-      "visualQuery": "product photography ecommerce flatlay"
-    },
-    {
-      "text": "Tiap dapat 2–3 klien puas & review bagus, naikin harga 20–30%.",
+      "title": "Aturan naik kelasnya simpel:",
+      "text": "Tiap dapat ==2–3 klien puas== plus review bagus, naikkan harga ==20–30%==. Konsisten, bukan instan — tapi arah kurvanya selalu ke atas.",
       "visualQuery": "five star review growth chart"
     },
     {
-      "text": "Simpan panduan ini. Cara mulai dari nol ada di eBook Karyawan AI — cek bio.",
+      "title": "Save postingan ini buat patokan.",
+      "text": "Cara mulai dari nol sampai klien pertama ada di eBook Karyawan AI — link di bio.",
       "visualQuery": "person celebrating success laptop"
     }
   ]

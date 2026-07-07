@@ -42,10 +42,23 @@ output/                      hasil render final (.jpg, .mp4, caption.txt, gitign
   "slug": "post1",
   "caption": "Komen aja dulu ya 😄\n\n#karyawanai #skillai",
   "slides": [
-    { "text": "Kalimat hook buat slide pertama.", "visualQuery": "person looking at phone smiling", "badge": "FYI" },
+    {
+      "title": "Hook dengan ==highlight== amber.",
+      "text": "Body copy pendukung di bawah judul.",
+      "hint": "Geser →",
+      "visualQuery": "person looking at phone smiling"
+    },
     { "type": "video", "text": "Slide video, bikin penasaran.", "duration": 6 },
-    { "text": "Slide isi berikutnya." },
-    { "text": "Follow buat lanjutannya.", "badge": "CTA" }
+    {
+      "title": "Slide data/tabel",
+      "text": "Pengantar singkat:",
+      "chart": {
+        "max": 300,
+        "rows": [{ "label": "LAYANAN A", "low": 75, "high": 150 }],
+        "note": "Patokan umum, bukan janji penghasilan."
+      }
+    },
+    { "text": "Follow buat lanjutannya." }
   ]
 }
 ```
@@ -55,10 +68,13 @@ Field level-script:
 - `caption` (opsional) — teks caption post IG (ditulis ke `output/<slug>-caption.txt`, tinggal copy-paste pas upload).
 
 Field per slide:
-- `text` (wajib) — teks caption yang tampil di dalam card putih tiap slide.
+- `text` (wajib) — teks di dalam card. Tanpa `title`, ini jadi headline besar; dengan `title`, ini jadi body copy di bawahnya.
+- `title` (opsional) — headline besar di card, `text` turun jadi body copy. Dua-duanya support marker `==kata==` → blok highlight amber.
 - `type` (opsional) — `"image"` (default) atau `"video"`. Biasanya 1 slide video per post (sesuai konsep di brief: beberapa gambar + 1 video).
 - `visualQuery` (opsional) — query pencarian background Pexels manual (Inggris lebih akurat). Kosongkan buat auto-translate dari `text` (ID→EN, terbatas, cek hasilnya, timpa manual kalau meleset).
-- `badge` (opsional, jarang dipakai) — label kecil di dalam card, di atas teks utama, mis. `"FAKTA"`. Default-nya dikosongin — brand row ("Pustaka Sukses · Karyawan AI") di card udah cukup buat identitas, tag per-slide kayak "PAKET 1"/"CTA" biasanya cuma bikin ramai tanpa nambah informasi.
+- `chart` (opsional, slide image aja) — `{ max, rows: [{ label, low, high }], note? }`, angka dalam ribu rupiah. Render jadi range-bar chart di dalam card (mis. tabel harga). Framing angka wajib "patokan umum/mulai dari" (taruh di `note`), bukan klaim penghasilan.
+- `hint` (opsional) — teks kecil amber kanan-bawah card, mis. `"Geser →"` di slide hook.
+- `badge` (opsional, jarang dipakai) — label kecil di dalam card, di atas teks utama, mis. `"FAKTA"`. Default-nya dikosongin — header akun di card udah cukup buat identitas, tag per-slide kayak "PAKET 1"/"CTA" biasanya cuma bikin ramai tanpa nambah informasi.
 - `duration` (opsional, cuma buat `type: "video"`) — detik durasi slide video, default 6. Clip Pexels yang durasinya lebih pendek di-loop otomatis (durasi asli di-probe lewat `@remotion/media-parser`, dipakai Remotion `<Loop>`).
 
 Jumlah slide bebas, tinggal nambah/kurangin elemen array.
@@ -83,7 +99,13 @@ Carousel post gak butuh audio narasi tersinkron — slide video-nya silent loop,
 
 ## Desain slide
 
-Tiap slide: foto/video background full-bleed, lalu **card putih (cream) melayang** di sepertiga atas frame berisi brand row + teks caption — bukan teks langsung di atas foto. Ini karena:
+Tiap slide: foto/video background full-bleed, lalu **card putih (cream) melayang** di sepertiga atas frame — bukan teks langsung di atas foto. Isi card, dari atas:
+- **Header ala post IG** — avatar robot @pustaka.sukses (digambar inline SVG, niru foto profil asli — gak butuh file gambar) + nama akun + tagline "Pustaka Sukses | Karyawan AI". Sengaja tanpa centang verified palsu.
+- **Headline + body** (`title` + `text`) dengan highlight amber `==kata==`.
+- **Chart range-bar** opsional buat slide data/tabel harga.
+- **Hint** opsional ("Geser →") kanan-bawah card.
+
+Kenapa card, bukan text-on-photo:
 - **Selalu kebaca** — kontras teks gak lagi tergantung terang/gelapnya foto Pexels yang kepilih.
 - **Aman dari overlay IG** — card di sepertiga atas, jauh dari tepi bawah yang sering ketutup dot-indicator IG pas dibuka full-screen/lightbox.
 - Ditambah vignette halus + film-grain (inline SVG, gak butuh generate PNG kayak `auto-generate`) biar gak flat, dan counter chip `N/total` pojok kanan bawah (chip solid, bukan teks tipis, tetap kebaca di background apapun).

@@ -14,10 +14,18 @@ function slidesFromScript(rawSlides) {
     return {
       index,
       type,
+      // Optional headline; when present, `text` renders as smaller body copy
+      // under it. Both support ==word== amber-highlight markers.
+      title: slide.title || null,
       text: slide.text,
       // Manual override wins; otherwise auto-translate ID keywords -> EN query.
       query: slide.visualQuery || toVisualQuery(keywords),
       badge: slide.badge || null,
+      // Optional range-bar chart rendered inside the card (image slides only):
+      // { max, rows: [{ label, low, high }], note? } -- values in ribu rupiah.
+      chart: slide.chart || null,
+      // Optional nudge line bottom-right in the card, e.g. "Geser →".
+      hint: slide.hint || null,
       // Only relevant for type "video" -- how many seconds of background clip
       // to render (silent loop, no VO/whisper needed for a carousel post).
       duration: type === "video" ? slide.duration || 6 : null,

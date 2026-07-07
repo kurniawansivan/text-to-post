@@ -40,8 +40,11 @@ function main() {
     return {
       index: slide.index,
       type: slide.type,
+      title: slide.title,
       text: slide.text,
       badge: slide.badge,
+      chart: slide.chart,
+      hint: slide.hint,
       asset: slide.asset,
       // Stills don't need a duration; video slides render for this many
       // frames (silent loop, no VO alignment -- see buildTimeline in the

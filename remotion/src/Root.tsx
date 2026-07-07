@@ -3,8 +3,11 @@ import { Slide, SlideProps } from "./Slide";
 import { VideoSlide, VideoSlideProps } from "./VideoSlide";
 
 const emptySlide: SlideProps = {
+  title: null,
   text: "",
   badge: null,
+  chart: null,
+  hint: null,
   imageSrc: "",
   width: 1080,
   height: 1350,
@@ -13,8 +16,10 @@ const emptySlide: SlideProps = {
 };
 
 const emptyVideoSlide: VideoSlideProps = {
+  title: null,
   text: "",
   badge: null,
+  hint: null,
   videoSrc: "",
   width: 1080,
   height: 1350,

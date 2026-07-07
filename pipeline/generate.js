@@ -96,8 +96,10 @@ async function main() {
           propsPath,
           JSON.stringify(
             {
+              title: slide.title,
               text: slide.text,
               badge: slide.badge,
+              hint: slide.hint,
               videoSrc: assetUrl,
               width: timeline.width,
               height: timeline.height,
@@ -124,8 +126,11 @@ async function main() {
           propsPath,
           JSON.stringify(
             {
+              title: slide.title,
               text: slide.text,
               badge: slide.badge,
+              chart: slide.chart,
+              hint: slide.hint,
               imageSrc: assetUrl,
               width: timeline.width,
               height: timeline.height,
